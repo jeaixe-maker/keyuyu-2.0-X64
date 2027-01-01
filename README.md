@@ -23,7 +23,7 @@
 5. 完成上述准备后，直接用自然语言向 Antigravity 提出你的部署或定制需求即可。
 
 例如：
-- 「帮我安装配置 Keyuyu Hub 与副屏虚拟伴侣」
+- 「帮我安装配置 Keyuyu Hub 与副屏桌宠」
 - 「帮我按 `docs/DOWNLOADS.md` 安装配置本地 GPU 语音转文字（Paraformer ASR）和语音合成（GPT-SoVITS TTS）」
 - 「帮我配置 A200 3D 隔空触控、VISCA 云台追人、ESP32-S3 氛围灯带与 YesPlayMusic 联动」
 - 「帮我配置 DeepSeek Harness 插件、只读 B 站每日总结，或自定义新的桌宠人设与唤醒词」
