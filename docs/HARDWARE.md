@@ -21,34 +21,37 @@
 ---
 
 ## 2. ESP32-S3 ARGB 灯带接线与固件烧录
+<p align="center">
+  <img src="/图片/ESP32/2.jpg" width="700" alt="效果图" />
+</p>
+
+<p align="center">
+  <img src="/图片/ESP32/1.jpg" width="700" alt="效果图" />
+</p>
 
 固件源码位于 [firmware/pet-led/pet_led/pet_led.ino](../firmware/pet-led/pet_led/pet_led.ino)（Arduino + `FastLED >= 3.10.9`）：
-
 ```text
 ESP32-S3 (COM / CH343 USB)        WS2812B / 机箱 5V 3-pin ARGB
 ──────────────────────────        ────────────────────────────
 GPIO38 ──(可选 330Ω)────────────▶ DIN
 GND    ─────────────────────────  GND   ← 务必三处共地（ESP32 / 灯带 / 5V 电源）
                                   5V    ← 独立 5V ≥ 3A 电源（144 颗全亮切勿走 USB 供电）
-<p align="center">
-  <img src="/图片/ESP32/2.jpg" width="400" alt="效果图" />
-</p>
-
-<p align="center">
-  <img src="/图片/ESP32/1.jpg" width="400" alt="效果图" />
-</p>
-
+                                  
 - **串口协议（115200 bps，换行分隔）**：
   - `RGB r g b bri` → `OK`（平滑过渡到目标颜色与亮度）
   - `OFF` → `OK`
   - `PING` → `PONG`
   - `STATE` → 一行 JSON 状态
 - **无复位退出常亮**：主机驱动 [led.py](../hub/keyuyu_hub/providers/led.py) 在打开与关闭串口时自动清除 POSIX `termios.HUPCL`，防止 CH343 关闭串口时拉低 DTR/RTS 复位板子，并在退出时下发常亮星云紫 `RGB 155 85 255 160`。
-
+```
 ---
 
 ## 3. A200 3D 深度摄像头权限与 1 米坐姿说明
+<p align="center">
+  <img src="/图片/A200/1.jpg" width="700" alt="效果图" />
+</p>
 
+```text
 1. 安装 udev 规则（普通用户免 root 读取全系 `2dbb` 设备）：
    ```bash
    sudo cp config/55-iminect-usb.rules /etc/udev/rules.d/55-iminect-usb.rules
@@ -63,3 +66,5 @@ GND    ────────────────────────�
    - **平举左右挥手**：放歌时切下一首 / 上一首，未放歌时切换 B 站鱼塘点评；
    - **上方轻晃往返**：隔空摸头（高优先级，防挥手/轻拍抢跑）；
    - **稳停 0.5 秒**：隔空拍一拍（优先播日报，否则快轨应答）。
+   
+   ## 4.
