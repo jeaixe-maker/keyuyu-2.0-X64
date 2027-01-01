@@ -30,7 +30,13 @@ ESP32-S3 (COM / CH343 USB)        WS2812B / 机箱 5V 3-pin ARGB
 GPIO38 ──(可选 330Ω)────────────▶ DIN
 GND    ─────────────────────────  GND   ← 务必三处共地（ESP32 / 灯带 / 5V 电源）
                                   5V    ← 独立 5V ≥ 3A 电源（144 颗全亮切勿走 USB 供电）
-```
+<p align="center">
+  <img src="/图片/ESP32/2.jpg" width="400" alt="效果图" />
+</p>
+
+<p align="center">
+  <img src="/图片/ESP32/1.jpg" width="400" alt="效果图" />
+</p>
 
 - **串口协议（115200 bps，换行分隔）**：
   - `RGB r g b bri` → `OK`（平滑过渡到目标颜色与亮度）
