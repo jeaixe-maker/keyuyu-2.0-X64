@@ -6,6 +6,14 @@
   <img src="图片/1.jpg" width="700" alt="效果图" />
 </p>
 
+<p align="center">
+  <img src="图片/2.jpg" width="700" alt="效果图" />
+</p>
+
+<p align="center">
+  <img src="图片/3.jpg" width="700" alt="效果图" />
+</p>
+
 ## 使用方法（以 Antigravity 为例）
 
 1. 克隆或打包下载本仓库全部文件到本地目录（例如 `keyuyu2.0-X64/`）。
