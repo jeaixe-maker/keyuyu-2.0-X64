@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "keyuyu-hub"
+version = "0.1.0"
+description = "刻鱼鱼统一中枢：B 站只读每日总结、统一心智与共享记忆、桌面活动感知与 2D 虚拟伴侣/灯带事件总线"
+authors = [
+    { name = "Antigravity (Google DeepMind)" },
+    { name = "jeaixe" },
+]
+license = { text = "MITNC-1.0 (see root LICENSE)" }
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "httpx>=0.27.0",
+    "pydantic>=2.9.0",
+    "python-multipart>=0.0.12",
+    "pyserial>=3.5",
+    "tomli-w>=1.0.0",
+    "opencv-python-headless>=4.9,<5",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.24.0",
+]
+shell = [
+    "PyQt6>=6.7.0",
+    "PyQt6-WebEngine>=6.7.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["keyuyu_hub*"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["../tests"]

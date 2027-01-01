@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=启动刻鱼鱼系统
+Comment=一键启动刻鱼鱼整套系统（DSH、ASR、TTS、Hub 中枢、副屏桌宠与歌词浮窗）
+Exec=/opt/keyuyu/scripts/desktop-control.sh start
+Icon=media-playback-start
+Terminal=false
+Categories=Utility;System;

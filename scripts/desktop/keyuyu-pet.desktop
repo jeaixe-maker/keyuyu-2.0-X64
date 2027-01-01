@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=刻鱼鱼 · 重启全套服务
+Comment=重启刻鱼鱼 ASR / TTS / 中枢 Hub 与副屏 虚拟伴侣桌宠
+Exec=bash -c '"${KEYUYU_HOME:-/opt/keyuyu}/scripts/keyuyu-ctl.sh" restart'
+Icon=view-refresh
+Terminal=false
+Categories=Utility;

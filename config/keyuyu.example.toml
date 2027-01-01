@@ -1,0 +1,144 @@
+# Keyuyu-X64（刻鱼鱼）统一配置文件模板
+# 复制为 config/keyuyu.local.toml（权限 600）以覆盖本机私密配置，禁止写死绝对路径；
+# 所有相对路径均相对于环境变量 KEYUYU_HOME（默认为项目根目录）。
+
+[hub]
+host = "127.0.0.1"
+port = 18790
+data_dir = "data"
+assets_dir = "assets"
+log_level = "INFO"
+
+[persona]
+enabled = true
+name = "刻鱼鱼"
+role = "刻鱼鱼"
+
+[llm]
+# primary: "dsh_bridge"（优先复用已登录的 DeepSeek Harness 模型）| "openai_compat"
+provider = "dsh_bridge"
+# 若 DSH 未启动或需独立网关，填写 OpenAI 兼容配置（留空则不启用回退）
+openai_base_url = ""
+openai_api_key = ""
+openai_model = "deepseek-chat"
+timeout_sec = 180
+max_tokens = 2500
+
+[bilibili]
+# 严格只读：仅用于 GET 请求；bili_jct 仅存本机，绝不随任何请求离开本机
+sessdata = ""
+bili_jct = ""
+buvid3 = ""
+request_interval_ms = 1200
+max_video_minutes = 60
+comment_pages = 3
+comment_page_size = 20
+
+[schedule]
+enabled = true
+# 每日定时开渔时间（24 小时制 HH:MM，本地时区）
+daily_time = "08:00"
+daily_max_videos = 6
+daily_max_minutes = 180
+auto_digest = true
+# 自动语音合成：review（默认，仅刻鱼鱼点评）| all（五类全合）| none
+tts_kinds = "review"
+
+[asr]
+# provider: "paraformer_local" | "openai_compat" | "disabled"
+provider = "paraformer_local"
+endpoint = "http://127.0.0.1:18791/v1"
+api_key = ""
+timeout_sec = 600
+
+[tts]
+# provider: "gptsovits_local" | "disabled"
+provider = "gptsovits_local"
+endpoint = "http://127.0.0.1:18792"
+timeout_sec = 300
+max_chars = 4000
+# 需用户自备 GPT-SoVITS 权重与 3~8 秒干声参考音频（详见 docs/DOWNLOADS.md）
+emotions_config = "assets/gptsovits/default/ref/emotions.json"
+ref_audio = "assets/gptsovits/default/ref/default-ref.wav"
+ref_text = "今天的工作进度怎么样？有事直接叫我就好。"
+ref_lang = "zh"
+batch_size = 4
+top_k = 8
+top_p = 0.85
+temperature = 0.72
+repetition_penalty = 1.50
+
+[activity]
+enabled = true
+poll_interval_sec = 1.2
+idle_threshold_sec = 120
+deep_focus_min = 12
+sedentary_remind_min = 60
+# 免打扰作息模式："adaptive"（自适应不规律/夜猫子作息，清醒时不误锁）| "fixed"（固定时段）| "off"
+quiet_hours_mode = "adaptive"
+sleep_gap_hours = 4.5
+fatigue_awake_hours = 15.0
+quiet_hours_start = "23:30"
+quiet_hours_end = "08:00"
+# 隐私红线：绝不上传原始窗口标题给云端 LLM
+upload_raw_window_title = false
+
+[pet]
+enabled = true
+window_mode = "auto"    # "auto"（有副屏自动全屏，单屏自动挂件）| "secondary_fullscreen" | "widget"
+fps_limit = 30
+widget_width = 340
+widget_height = 460
+widget_corner = "bottom_right"
+slow_track_cooldown_sec = 300
+fast_track_voice_pool = true
+ptt_enabled = true
+ptt_key = "F9"          # 在主屏任意窗口按住 F9 直接用 USB 麦跟副屏刻鱼鱼说话
+wake_enabled = true
+wake_keywords = ["刻鱼鱼", "小鱼", "鱼鱼"]
+wake_rms_threshold = 95
+wake_followup_sec = 12
+voiceprint_threshold = 0.48
+voiceprint_owner_only = false
+
+[led]
+# provider: "esp32_serial" | "wled_http" | "disabled"
+provider = "esp32_serial"
+serial_port = "auto"    # auto 优先 /dev/ttyUSB* 其次 /dev/ttyACM*
+baudrate = 115200
+fps = 8
+max_bri = 200
+min_bri = 24
+shutdown_bri = 160
+swap_rb = false
+wled_host = "wled.local"
+led_count = 144
+
+[music]
+enabled = true
+mcp_endpoint = "http://127.0.0.1:18888/mcp"
+auto_duck = true        # 桌宠说话或语音唤醒时自动压低音乐音量，结束后自动恢复
+duck_ratio = 0.25
+
+[vision]
+# provider: "auto"（自动启用 PTZ RTSP + A200 USB 双摄与红外结构光 3D）| "null"（禁用）
+provider = "auto"
+rtsp_url = "rtsp://192.168.100.88:554/1"
+rtsp_sub_url = "rtsp://192.168.100.88:554/2"
+ptz_host = "192.168.100.88"
+ptz_port = 5678
+ptz_udp_port = 1259
+ptz_auto_track = true
+ptz_auto_zoom = true
+ptz_owner_only = true
+gaze_enabled = true
+mirror_x = false
+source_mode = "ptz_main"
+rotate = 0
+a200_aux_enabled = false
+a200_depth_enabled = true
+owner_threshold = 0.42
+visitor_privacy_lock = true
+auto_enrich_faces = true
+device_index = 0
+fps = 8

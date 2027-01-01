@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>刻鱼鱼 · 鱼塘与日报阅读台</title>
+  <link rel="stylesheet" href="/console/style.css" />
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <h1>刻鱼鱼</h1>
+        <span class="subtitle">小鱼 · B 站只读鱼塘 &amp; 桌宠中枢</span>
+      </div>
+      <nav class="tabs">
+        <button class="tab active" data-tab="pond">鱼塘阅读</button>
+        <button class="tab" data-tab="subs">订阅管理</button>
+        <button class="tab" data-tab="settings">设置与自检</button>
+        <a class="tab link-tab" href="/pet/" target="_blank">打开桌宠页 ↗</a>
+      </nav>
+      <div class="status-pills">
+        <span id="pill-dsh" class="pill muted">DSH 未连</span>
+        <span id="pill-activity" class="pill muted">桌面: idle</span>
+        <span id="pill-mind" class="pill accent">心情: 平静</span>
+      </div>
+    </header>
+
+    <!-- 1. 鱼塘与阅读 -->
+    <main id="view-pond" class="view active pond-layout">
+      <aside class="pond-sidebar">
+        <div class="action-box">
+          <div class="row">
+            <button id="btn-fish" class="btn primary">开渔一轮</button>
+            <button id="btn-digest" class="btn">生成日报</button>
+            <button id="btn-refresh" class="btn ghost">刷新</button>
+          </div>
+          <div class="row watch-row">
+            <input id="input-bvid" type="text" placeholder="输入 BV 号或视频链接…" />
+            <button id="btn-watch" class="btn">看这个</button>
+          </div>
+          <div id="live-progress" class="progress-bar hidden"></div>
+        </div>
+
+        <div id="digest-card" class="digest-card hidden">
+          <div class="digest-badge">今日总览日报</div>
+          <div id="digest-headline" class="digest-headline"></div>
+          <div id="digest-meta" class="digest-meta"></div>
+        </div>
+
+        <div id="pond-days" class="pond-days"></div>
+      </aside>
+
+      <section id="reader-pane" class="reader-pane">
+        <div class="empty-state">
+          <h2>点击左侧视频或今日日报开始阅读</h2>
+          <p>五类总结独立生成，按「刻鱼鱼点评 → 视频内容 → 重点 → 弹幕 → 评论」呈现；音频支持拖拽与星云紫逐句同步高亮。</p>
+        </div>
+      </section>
+    </main>
+
+    <!-- 2. 订阅管理 -->
+    <main id="view-subs" class="view panel-view">
+      <section class="card">
+        <h2>B 站分区订阅（15 父分区 + 9 实测子分区）</h2>
+        <p class="hint">点击芯片即可订阅或取消订阅。子分区会自动抓取对应父分区并按精确分类过滤。</p>
+        <div id="zone-chips" class="chips"></div>
+      </section>
+
+      <section class="card">
+        <h2>关注 UP 主（支持长视频门槛）</h2>
+        <div class="form-inline">
+          <input id="up-mid" type="text" placeholder="UP 主 mid（数字）" />
+          <input id="up-name" type="text" placeholder="备注名" />
+          <input id="up-mindur" type="number" min="0" value="300" placeholder="最短秒数" />
+          <button id="btn-add-up" class="btn primary">添加 UP 主</button>
+        </div>
+        <div id="sub-list" class="sub-list"></div>
+      </section>
+    </main>
+
+    <!-- 3. 设置与自检 -->
+    <main id="view-settings" class="view panel-view">
+      <div class="settings-grid">
+        <section class="card">
+          <h2>B 站只读凭据（严格 GET-only）</h2>
+          <p class="hint">明文仅保存在本机 <code>keyuyu.local.toml</code>（权限 600），留空保存代表不修改原值；<code>bili_jct</code> 绝不随任何请求离开本机。</p>
+          <label>SESSDATA <span id="flag-sessdata" class="tag"></span>
+            <input id="cfg-sessdata" type="password" placeholder="留空不修改" />
+          </label>
+          <label>buvid3 <span id="flag-buvid3" class="tag"></span>
+            <input id="cfg-buvid3" type="password" placeholder="留空不修改" />
+          </label>
+          <label>bili_jct（仅存本地） <span id="flag-bili_jct" class="tag"></span>
+            <input id="cfg-bili_jct" type="password" placeholder="留空不修改" />
+          </label>
+          <label>请求最小间隔 (ms)
+            <input id="cfg-interval" type="number" min="300" step="100" />
+          </label>
+        </section>
+
+        <section class="card">
+          <h2>模型、定时调度与语音</h2>
+          <label>总结模型来源
+            <select id="cfg-llm-provider">
+              <option value="dsh_bridge">优先复用已登录 DeepSeek Harness（推荐）</option>
+              <option value="openai_compat">优先使用 OpenAI 兼容网关</option>
+            </select>
+          </label>
+          <label>备用 OpenAI 兼容地址（可选）
+            <input id="cfg-oai-url" type="text" placeholder="https://api.deepseek.com/v1" />
+          </label>
+          <label>备用 API Key <span id="flag-oai-key" class="tag"></span>
+            <input id="cfg-oai-key" type="password" placeholder="留空不修改" />
+          </label>
+          <label>备用模型名
+            <input id="cfg-oai-model" type="text" placeholder="deepseek-chat" />
+          </label>
+          <div class="row-2">
+            <label>每日定时开渔 (HH:MM)
+              <input id="cfg-daily-time" type="text" placeholder="08:00" />
+            </label>
+            <label>每日视频上限
+              <input id="cfg-daily-max" type="number" min="1" max="30" />
+            </label>
+          </div>
+          <label>刻鱼鱼语音合成策略
+            <select id="cfg-tts-kinds">
+              <option value="review">仅合成「刻鱼鱼点评」（默认）</option>
+              <option value="all">五类总结全部合成</option>
+              <option value="none">关闭自动合成</option>
+            </select>
+          </label>
+          <label class="checkbox-row">
+            <input id="cfg-persona" type="checkbox" /> 启用刻鱼鱼（小鱼）统一角色设定
+          </label>
+        </section>
+      </div>
+
+      <section class="card">
+        <h2>视觉视线追踪 &amp; 1080p VISCA 云台控制（192.168.100.88）</h2>
+        <p class="hint">Tesla T10 CUDA 驱动（YOLOv8n-Pose 骨架 + ArcFace-512D + YoutuReID-768D + A200 红外 3D 结构光）：绿框=主人、橙框=访客、紫框=中心死区；支持眼神跟随、自动构图与 3D 隔空手势。</p>
+        <div style="display:grid;grid-template-columns:360px 1fr;gap:16px;align-items:start;">
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div style="background:#0b0c12;border:1px solid var(--border);border-radius:10px;overflow:hidden;min-height:180px;display:flex;align-items:center;justify-content:center;">
+              <img id="vision-preview" alt="主摄实时画面加载中…" style="width:100%;display:block;" />
+            </div>
+            <div style="background:#0b0c12;border:1px solid var(--border);border-radius:10px;overflow:hidden;min-height:110px;display:flex;align-items:center;justify-content:center;">
+              <img id="depth-preview" alt="红外结构光 3D 深度热力图（装完 udev 规则后自动出图）" style="width:100%;display:block;font-size:12px;color:var(--muted);text-align:center;padding:8px;" />
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div class="row">
+              <button class="btn" data-ptz="up">↑ 上仰</button>
+              <button class="btn" data-ptz="down">↓ 下俯</button>
+              <button class="btn" data-ptz="left">← 左转</button>
+              <button class="btn" data-ptz="right">→ 右转</button>
+              <button class="btn primary" data-ptz="home">◎ 云台回中</button>
+              <button class="btn primary" id="btn-ptz-scan">🔍 巡视找人</button>
+              <button class="btn" data-ptz="zoom_in">＋ 光学放大</button>
+              <button class="btn" data-ptz="zoom_out">－ 光学缩小</button>
+            </div>
+            <div class="row-2">
+              <label>摄像头源
+                <select id="vis-source">
+                  <option value="ptz_main">1080p 云台主码流 (推荐)</option>
+                  <option value="ptz_sub">云台低延迟子码流</option>
+                  <option value="a200">A200 桌前 USB 摄像头</option>
+                </select>
+              </label>
+              <label>画面旋转（倒装纠偏）
+                <select id="vis-rotate">
+                  <option value="0">0° 正常</option>
+                  <option value="180">180° 倒装翻转</option>
+                  <option value="90">90° 顺时针</option>
+                  <option value="270">270° 逆时针</option>
+                </select>
+              </label>
+            </div>
+            <div class="row" style="align-items:center;">
+              <label class="checkbox-row"><input id="vis-gaze" type="checkbox" checked /> 2D 虚拟伴侣 视线跟随</label>
+              <label class="checkbox-row"><input id="vis-ptz-track" type="checkbox" /> 云台自动缓速追人</label>
+              <label class="checkbox-row"><input id="vis-ptz-zoom" type="checkbox" checked /> 云台光学自动构图</label>
+              <label class="checkbox-row"><input id="vis-a200-aux" type="checkbox" checked /> A200 桌前并行副摄</label>
+              <label class="checkbox-row"><input id="vis-a200-depth" type="checkbox" checked /> A200 红外结构光 3D 深度</label>
+              <label class="checkbox-row"><input id="vis-mirror" type="checkbox" checked /> 视线左右镜像</label>
+              <label class="checkbox-row"><input id="vis-inv-x" type="checkbox" /> 云台左右反向</label>
+              <label class="checkbox-row"><input id="vis-inv-y" type="checkbox" /> 云台上下反向</label>
+            </div>
+            <div id="a200-aux-status" class="hint" style="font-size:12px;">A200 近景协同状态加载中…</div>
+            <div id="a200-depth-status" class="hint" style="font-size:12px;">A200 红外结构光状态加载中…</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h3>主人与访客身份识别（ArcFace ResNet50 512维高精度 · 仅存本机向量）</h3>
+        <p class="hint">基于 YuNet 五官 5 点仿射对齐 + ArcFace 512D 特征库 + 双摄融合（1080p 云台 + A200 桌前）+ 时序防抖。点击「连拍录入主人」时请正对摄像头并在 4 秒内轻微左右转头以覆盖多角度；不同光照或戴/摘眼镜时可随时点「追加当前角度」进一步提高准确率。</p>
+        <div class="row" style="align-items:center;margin-top:8px;">
+          <button id="btn-id-enroll" class="btn primary">📸 连拍录入主人（推荐 8 帧）</button>
+          <button id="btn-id-append" class="btn">➕ 追加当前角度</button>
+          <button id="btn-id-clear" class="btn">🗑 清空重录</button>
+          <span id="id-status" class="hint" style="font-size:12px;">身份引擎加载中…</span>
+        </div>
+        <div class="row-2" style="margin-top:10px;align-items:center;">
+          <label>主人匹配阈值（越高越严格，默认 0.42）
+            <input id="id-threshold" type="number" min="0.28" max="0.70" step="0.02" value="0.42" />
+          </label>
+          <div style="display:flex;flex-direction:column;gap:6px;margin-top:14px;">
+            <label class="checkbox-row">
+              <input id="id-privacy-lock" type="checkbox" checked /> 访客在场隐私保护（暂停私密日报 / 陌生人独处锁交互）
+            </label>
+            <label class="checkbox-row">
+              <input id="id-ptz-owner-only" type="checkbox" checked /> 云台只追主人（含背身 ReID 追踪，绝不被路过访客拐跑）
+            </label>
+            <label class="checkbox-row">
+              <input id="id-auto-enrich" type="checkbox" checked /> 自动静默采集新角度特征（未知访客自动聚类 + 主人/熟人越认越准，防污染门控）
+            </label>
+          </div>
+        </div>
+        <div id="reid-status" class="hint" style="font-size:12px;margin-top:6px;">背身 ReID 状态加载中…</div>
+      </section>
+
+      <section class="card">
+        <h3>访客态度设定（所有陌生访客默认态度 &amp; 每个具名访客专属态度）</h3>
+        <p class="hint">访客完全不需要配合录制！提供三种无感建档方式：① 直接给具名访客<strong>上传 1~3 张现成生活照/合照</strong>（内存提取特征后立刻丢弃原图，合照自动避开主人）；② 访客路过后自动聚类出现在下方<strong>「最近来过的未知访客」</strong>，事后一键认领贴标签；③ 镜头实时抓拍。</p>
+
+        <div style="margin-top:10px;padding:12px;border:1px solid var(--border);border-radius:10px;background:rgba(15,17,26,0.45);">
+          <strong style="font-size:13px;">一、所有陌生访客的全局默认态度</strong>
+          <div class="row-2" style="margin-top:8px;">
+            <label>默认态度
+              <select id="vdef-attitude">
+                <option value="warm">热情友好（熟人感 · 微笑）</option>
+                <option value="polite" selected>礼貌克制（默认 · 得体客气）</option>
+                <option value="aloof">高冷警戒（严肃公事公办）</option>
+                <option value="tsundere">护主傲娇（护地盘 · 嘴硬）</option>
+                <option value="silent">完全静默（不出声只看）</option>
+              </select>
+            </label>
+            <label>默认见面招呼词（可选，留空按态度自动说）
+              <input id="vdef-greeting" type="text" placeholder="例如：主人暂时不在，有事请留言。" />
+            </label>
+          </div>
+          <div class="row-2" style="margin-top:6px;align-items:center;">
+            <label>给刻鱼鱼的补充叮嘱（可选，直接注入对话心智）
+              <input id="vdef-note" type="text" placeholder="例如：陌生人问起我去了哪，就说我在忙。" />
+            </label>
+            <div style="display:flex;gap:12px;align-items:center;margin-top:14px;">
+              <label class="checkbox-row"><input id="vdef-allow" type="checkbox" /> 允许陌生访客互动（不锁手势/对话）</label>
+              <button id="btn-save-vdef" class="btn primary">保存默认态度</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:12px;padding:12px;border:1px solid var(--border);border-radius:10px;background:rgba(15,17,26,0.45);">
+          <strong style="font-size:13px;">二、具名访客专属态度与人脸档案</strong>
+          <div class="row-2" style="margin-top:8px;">
+            <label>访客称呼 / 昵称
+              <input id="vnew-name" type="text" placeholder="例如：小明 / 室友 / 妈妈" />
+            </label>
+            <label>对 TA 的专属态度
+              <select id="vnew-attitude">
+                <option value="warm">热情友好</option>
+                <option value="polite" selected>礼貌克制</option>
+                <option value="aloof">高冷警戒</option>
+                <option value="tsundere">护主傲娇</option>
+                <option value="silent">完全静默</option>
+              </select>
+            </label>
+          </div>
+          <div class="row-2" style="margin-top:6px;">
+            <label>给刻鱼鱼的专属叮嘱（可选）
+              <input id="vnew-note" type="text" placeholder="例如：是我铁哥们，可以顺便损他两句" />
+            </label>
+            <label>见到 TA 的专属招呼词（可选）
+              <input id="vnew-greeting" type="text" placeholder="例如：哟，小明又来蹭网啦？" />
+            </label>
+          </div>
+          <div class="row" style="margin-top:8px;align-items:center;">
+            <label class="checkbox-row"><input id="vnew-allow" type="checkbox" /> 允许 TA 自由互动（免隐私锁）</label>
+            <button id="btn-add-visitor" class="btn primary">➕ 新增访客档案</button>
+          </div>
+          <div id="visitor-list" class="sub-list" style="margin-top:10px;"></div>
+        </div>
+
+        <div style="margin-top:12px;padding:12px;border:1px solid var(--border);border-radius:10px;background:rgba(15,17,26,0.45);">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong style="font-size:13px;">三、最近来过的未知访客（无感自动聚类抓拍 · 事后一键认领）</strong>
+            <button id="btn-clear-unknowns" class="btn ghost" style="font-size:12px;">🗑 清空待认领</button>
+          </div>
+          <p class="hint" style="margin-top:4px;">平时有人路过或来找你聊天时，系统会在后台按人脸向量自动去重记录（仅存本机，最多保留最近 12 位）；事后看一眼小头像就能一键认领并设定态度，下次再来立刻认识。</p>
+          <div id="unknown-visitor-list" class="sub-list" style="margin-top:8px;"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h3>中文声纹识别（达摩院 CAM++ 192维 · 背身/关灯开口照样认主人）</h3>
+        <p class="hint">建议录入 2~3 句不同距离/语调的话（如「刻鱼鱼，我是主人，以后只听我的」）。开启「仅响应主人声纹」后，陌生访客即使背对着镜头喊「刻鱼鱼」也会被拦截。</p>
+        <div class="row" style="align-items:center;margin-top:8px;">
+          <button id="btn-vp-enroll" class="btn primary">🎙 录制 3.5 秒录入主人声纹</button>
+          <button id="btn-vp-clear" class="btn">🗑 清空声纹</button>
+          <span id="vp-status" class="hint" style="font-size:12px;">声纹引擎加载中…</span>
+        </div>
+        <div class="row-2" style="margin-top:10px;align-items:center;">
+          <label>声纹匹配阈值（默认 0.48，同人约 0.7~0.9）
+            <input id="vp-threshold" type="number" min="0.25" max="0.80" step="0.02" value="0.48" />
+          </label>
+          <label class="checkbox-row" style="margin-top:16px;">
+            <input id="vp-owner-only" type="checkbox" /> 严格模式：关键词唤醒仅响应主人声纹（访客喊名字直接礼貌拒答）
+          </label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h3>免按键关键词唤醒（USB 麦克风 + 本机 T10 Paraformer）</h3>
+        <p class="hint">直接喊「刻鱼鱼」或「刻鱼鱼」即可唤醒（支持一句直达，如「刻鱼鱼，今天有什么新视频？」；单独喊名字后自动开启 12 秒免重复唤醒连续对话；刻鱼鱼说话期间自动防回声静音）。</p>
+        <div class="row" style="align-items:center;margin-top:8px;">
+          <label class="checkbox-row"><input id="wake-enabled" type="checkbox" checked /> 启用免按键关键词唤醒</label>
+          <span id="wake-status" class="hint" style="font-size:12px;">状态检测中…</span>
+        </div>
+        <div class="row-2" style="margin-top:10px;">
+          <label>唤醒词（逗号分隔，自动兼容同音字）
+            <input id="wake-keywords" type="text" value="刻鱼鱼, 刻鱼鱼, 小鱼" />
+          </label>
+          <label>收音灵敏度阈值（越小越灵敏，默认 95）
+            <input id="wake-rms" type="number" min="25" max="1500" step="10" value="95" />
+          </label>
+        </div>
+        <div class="row" style="margin-top:10px;">
+          <button id="btn-save-wake" class="btn primary">应用唤醒设置</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h3>自适应作息与动态免打扰（兼容不规律 / 夜猫子作息）</h3>
+        <p class="hint">根据你近 14 天的真实活跃分布与睡眠离席间隔自动学习节律：只要你正在清醒使用电脑，就算凌晨三四点也绝不误锁免打扰；只有离开后处于休息窗口才自动静默，且按你的真实清醒时长而非死板时钟来问候和提醒休息。</p>
+        <div class="row-2" style="margin-top:8px;">
+          <label>免打扰作息模式
+            <select id="circ-mode">
+              <option value="adaptive">自适应作息（推荐 · 清醒时不误锁）</option>
+              <option value="fixed">固定夜间时段（按回退起止时间）</option>
+              <option value="off">关闭夜间静默免打扰</option>
+            </select>
+          </label>
+          <div class="row-2">
+            <label>睡眠间隔判定 (小时)
+              <input id="circ-sleep-gap" type="number" min="2" max="10" step="0.5" value="4.5" />
+            </label>
+            <label>连续清醒疲劳关怀 (小时)
+              <input id="circ-fatigue" type="number" min="8" max="24" step="0.5" value="15" />
+            </label>
+          </div>
+        </div>
+        <div id="circ-status" class="hint" style="font-size:12px;margin-top:8px;">作息画像加载中…</div>
+        <div id="circ-bars" style="display:grid;grid-template-columns:repeat(24,1fr);gap:3px;align-items:end;height:44px;margin-top:8px;padding:6px;background:rgba(15,17,26,0.65);border:1px solid var(--border);border-radius:8px;"></div>
+        <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-top:2px;padding:0 4px;">
+          <span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>23:00</span>
+        </div>
+      </section>
+
+      <section class="card">
+        <h3>2D 虚拟伴侣 刻鱼鱼表情一键试演（12 套生动微表情 + 专属姿态联动）</h3>
+        <p class="hint">对话与互动时会自动按语境切换表情并在 11 秒后自然回落；点下方按钮可直接在副屏实时试看每一套表情效果。</p>
+        <div class="row" style="margin-top:8px;flex-wrap:wrap;gap:6px;">
+          <button class="btn" data-expr="默认">😐 默认</button>
+          <button class="btn" data-expr="微笑">🙂 微笑</button>
+          <button class="btn" data-expr="开心">😄 开心</button>
+          <button class="btn" data-expr="眨眼">😉 眨眼</button>
+          <button class="btn" data-expr="害羞">😳 害羞</button>
+          <button class="btn" data-expr="鼓腮">😤 鼓腮</button>
+          <button class="btn" data-expr="生气">😠 生气</button>
+          <button class="btn" data-expr="严肃">🤨 严肃</button>
+          <button class="btn" data-expr="惊讶">😮 惊讶</button>
+          <button class="btn" data-expr="思考">🤔 思考</button>
+          <button class="btn" data-expr="无语">😑 无语</button>
+          <button class="btn" data-expr="悲伤">😢 悲伤</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h3>全语音合成效果测试（101 条 · 5 档真原声情绪 · 播放期间无视所有手势）</h3>
+        <p class="hint">点击后将在副屏逐条播放刻鱼鱼预渲染短语音并联动对应表情与口型；<strong>播放期间自动屏蔽全部摄像头/红外手势、桌面切窗与环境打断</strong>，播完或手动停止后自动恢复。</p>
+        <div class="row" style="align-items:center;margin-top:8px;flex-wrap:wrap;gap:8px;">
+          <select id="audition-emotion" style="width:auto;min-width:220px;">
+            <option value="all">全部语音（101 条 · 5 档情绪全测）</option>
+            <option value="new3">仅新接入 3 档情绪（40 条：开心/害羞/困倦）</option>
+            <option value="happy">开心 / 俏皮（happy · 20 条）</option>
+            <option value="shy">害羞 / 傲娇（shy · 12 条）</option>
+            <option value="angry">严肃 / 生气（angry · 14 条）</option>
+            <option value="sleepy">温柔 / 困倦（sleepy · 8 条）</option>
+            <option value="calm">平静 / 日常（calm · 47 条）</option>
+          </select>
+          <button id="btn-audition-start" class="btn primary">🔊 开始全语音测试（屏蔽手势）</button>
+          <button id="btn-audition-stop" class="btn ghost">⏹ 停止测试</button>
+        </div>
+        <div id="audition-status" class="hint" style="font-size:12px;margin-top:8px;">当前未在语音测试，手势交互正常。</div>
+      </section>
+
+      <section class="card">
+        <h3>效率搭子：语音番茄钟 &amp; 定时备忘提醒</h3>
+        <p class="hint">也支持直接语音口令：如「刻鱼鱼，陪我专注 25 分钟」「20 分钟后提醒我拿外卖」「明天下午三点半提醒我开会」「刻鱼鱼，看下屏幕」。</p>
+        <div class="row" style="align-items:center;margin-top:8px;">
+          <button id="btn-focus-25" class="btn primary">⏱ 专注 25 分钟</button>
+          <button id="btn-focus-45" class="btn">⏱ 专注 45 分钟</button>
+          <button id="btn-focus-stop" class="btn ghost">⏹ 结束专注</button>
+          <span id="focus-status" class="hint" style="font-size:12px;">当前未在专注倒计时</span>
+        </div>
+        <div class="form-inline" style="margin-top:10px;">
+          <input id="rem-text" type="text" placeholder="提醒内容（例如：拿外卖 / 关火 / 开会）" />
+          <input id="rem-mins" type="number" min="1" max="1440" value="20" style="max-width:110px;" placeholder="多少分钟后" />
+          <button id="btn-add-rem" class="btn primary">⏰ 添加提醒</button>
+        </div>
+        <div id="rem-list" class="sub-list" style="margin-top:8px;"></div>
+      </section>
+
+      <section class="card">
+        <div class="row">
+          <button id="btn-save-cfg" class="btn primary">保存设置</button>
+          <button class="btn" data-test="bili">测试 B 站 Cookie</button>
+          <button class="btn" data-test="llm">测试大模型</button>
+          <button class="btn" data-test="asr">检测本地 ASR</button>
+          <button class="btn" data-test="tts">检测本地刻鱼鱼 TTS</button>
+          <button class="btn" data-test="led">检测 ESP32 灯带</button>
+        </div>
+        <pre id="health-output" class="console-out">点击按钮执行自检，或等待实时状态刷新…</pre>
+      </section>
+    </main>
+  </div>
+
+  <script src="/console/app.js"></script>
+</body>
+</html>

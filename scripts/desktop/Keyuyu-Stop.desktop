@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=停止刻鱼鱼系统
+Comment=一键停止刻鱼鱼整套系统并释放 Tesla T10 显存
+Exec=/opt/keyuyu/scripts/desktop-control.sh stop
+Icon=media-playback-stop
+Terminal=false
+Categories=Utility;System;

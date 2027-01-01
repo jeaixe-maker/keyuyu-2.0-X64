@@ -1,0 +1,6 @@
+# 刻鱼鱼官方非侵入式 bundle 补丁：
+# 仅挂载 @keyuyu/dsh-plugin，不隐藏也不修改 DeepSeek Harness 任何官方原生模块。
+- insert:
+    - id: keyuyu
+      name: '@keyuyu/dsh-plugin'
+      config: {}

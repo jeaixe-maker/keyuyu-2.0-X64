@@ -1,0 +1,64 @@
+{
+  "default": "calm",
+  "expression_map": {
+    "默认": "calm",
+    "微笑": "calm",
+    "思考": "calm",
+    "无语": "calm",
+    "开心": "happy",
+    "眨眼": "happy",
+    "惊讶": "happy",
+    "害羞": "shy",
+    "鼓腮": "shy",
+    "生气": "angry",
+    "严肃": "angry",
+    "悲伤": "sleepy"
+  },
+  "profiles": {
+    "calm": {
+      "ref_audio": "assets/gptsovits/default/ref/calm-ref.wav",
+      "ref_text": "请替换为对应 3~8 秒平静语气参考音频的实际台词。",
+      "speed_factor": 1.0,
+      "top_k": 8,
+      "top_p": 0.85,
+      "temperature": 0.72,
+      "repetition_penalty": 1.50
+    },
+    "happy": {
+      "ref_audio": "assets/gptsovits/default/ref/happy-ref.wav",
+      "ref_text": "请替换为对应 3~8 秒轻快开心语气参考音频的实际台词。",
+      "speed_factor": 1.03,
+      "top_k": 9,
+      "top_p": 0.86,
+      "temperature": 0.74,
+      "repetition_penalty": 1.50
+    },
+    "shy": {
+      "ref_audio": "assets/gptsovits/default/ref/shy-ref.wav",
+      "ref_text": "请替换为对应 3~8 秒害羞嗔怪语气参考音频的实际台词。",
+      "speed_factor": 0.99,
+      "top_k": 8,
+      "top_p": 0.85,
+      "temperature": 0.72,
+      "repetition_penalty": 1.50
+    },
+    "angry": {
+      "ref_audio": "assets/gptsovits/default/ref/angry-ref.wav",
+      "ref_text": "请替换为对应 3~8 秒严肃认真语气参考音频的实际台词。",
+      "speed_factor": 1.02,
+      "top_k": 7,
+      "top_p": 0.83,
+      "temperature": 0.68,
+      "repetition_penalty": 1.52
+    },
+    "sleepy": {
+      "ref_audio": "assets/gptsovits/default/ref/sleepy-ref.wav",
+      "ref_text": "请替换为对应 3~8 秒轻声困倦语气参考音频的实际台词。",
+      "speed_factor": 0.94,
+      "top_k": 8,
+      "top_p": 0.84,
+      "temperature": 0.70,
+      "repetition_penalty": 1.50
+    }
+  }
+}

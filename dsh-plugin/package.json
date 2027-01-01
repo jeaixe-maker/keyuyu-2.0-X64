@@ -1,0 +1,25 @@
+{
+  "name": "@keyuyu/dsh-plugin",
+  "version": "0.1.0",
+  "private": true,
+  "description": "刻鱼鱼官方 DeepSeek Harness 插件：刻鱼鱼角色扮演、共享记忆上下文、只读 B 站工具与已登录模型桥接（零魔改核心源码）。",
+  "author": "Antigravity (Google DeepMind) & jeaixe",
+  "type": "module",
+  "license": "SEE LICENSE IN ../LICENSE",
+  "exports": {
+    ".": "./lib/index.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "cordis.patch.yml"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "cordis.patch.yml"
+    }
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "*"
+  }
+}

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>刻鱼鱼 · Keyuyu-X64 桌面伴侣</title>
+  <link rel="stylesheet" href="/pet/style.css" />
+</head>
+<body data-emotion="默认">
+  <div id="pet-root" class="pet-root">
+    <!-- 情绪联动动态舞台光晕与说话星韵声波环（纯轻量化合成层） -->
+    <div id="stage-aura" class="stage-aura"></div>
+    <div id="voice-ring" class="voice-ring"></div>
+
+    <!-- 100% 原创零依赖 Canvas 2D 虚拟伴侣渲染层（不含任何专有闭源模型或 SDK） -->
+    <canvas id="avatar-canvas"></canvas>
+
+    <!-- 二次元头侧情绪漫画动态特效层（✨ / 💕 / 💢 / 💧 / ❗ / 💭） -->
+    <div id="emo-fx-layer" class="emo-fx-layer"></div>
+
+    <!-- 副屏全屏模式专属顶部轻仪表栏 -->
+    <header id="portrait-hud" class="portrait-hud hidden">
+      <div class="hud-left">
+        <div id="hud-clock" class="hud-clock">--:--</div>
+        <div id="hud-date" class="hud-date">----</div>
+        <div id="hud-emo-badge" class="hud-emo-badge">
+          <span class="emo-dot"></span>
+          <span id="hud-emo-text">刻鱼鱼 · 沉静</span>
+        </div>
+      </div>
+      <div class="hud-right">
+        <span id="hud-dsh" class="hud-pill">DSH 待连</span>
+        <span id="hud-identity" class="hud-pill">👤 未录入</span>
+        <span id="hud-vision" class="hud-pill">👁 视线待机</span>
+        <span id="hud-activity" class="hud-pill">桌面: idle</span>
+        <div class="hud-mind-wrap">
+          <span id="hud-mind" class="hud-pill accent">刻鱼鱼 · 好感 20</span>
+          <div class="affection-track"><div id="affection-bar" class="affection-bar" style="width:20%;"></div></div>
+        </div>
+      </div>
+    </header>
+
+    <div id="dnd-badge" class="dnd-badge hidden">免打扰静默中</div>
+
+    <!-- 主屏按住 F9 / 唤醒词语音对话光环提示 -->
+    <div id="voice-halo" class="voice-halo hidden">
+      <span class="voice-dot"></span>
+      <span id="voice-halo-text">正在听你说话…</span>
+    </div>
+
+    <!-- 3D 红外隔空触控光标 & 手势反馈浮条 & 番茄钟专注条 -->
+    <div id="air-cursor" class="air-cursor hidden"></div>
+    <div id="gesture-toast" class="gesture-toast hidden"></div>
+    <div id="focus-banner" class="focus-banner hidden">
+      <span class="focus-dot"></span>
+      <span id="focus-text">专注中 25:00</span>
+    </div>
+    <div id="nap-veil" class="nap-veil hidden">💤 主人小憩中 · 静音护眼模式</div>
+
+    <!-- 情绪联动玻璃对话气泡（带实时声波柱与情绪标签） -->
+    <div id="bubble" class="bubble hidden">
+      <div class="bubble-head">
+        <span id="bubble-emo-tag" class="bubble-emo-tag">✦ 刻鱼鱼</span>
+        <div id="bubble-eq" class="bubble-eq hidden">
+          <i></i><i></i><i></i><i></i><i></i>
+        </div>
+      </div>
+      <div id="bubble-text"></div>
+      <div id="bubble-actions" class="bubble-actions hidden">
+        <a href="/" target="_blank" class="bubble-link">打开今日日报 ↗</a>
+      </div>
+    </div>
+
+    <div id="media-bar" class="media-bar hidden">
+      <img id="media-cover" class="media-cover hidden" alt="" />
+      <div class="media-meta">
+        <div class="media-head">
+          <span class="media-eq">🎵</span>
+          <span id="media-title" class="media-title">正在播放…</span>
+        </div>
+        <div id="media-lyric-cur" class="media-lyric-cur hidden"></div>
+        <div id="media-lyric-next" class="media-lyric-next hidden"></div>
+      </div>
+    </div>
+
+    <div id="ambient-hint" class="ambient-hint hidden">喊「刻鱼鱼」或按 [F9] 语音 · 3D 隔空：左右挥手切歌/切日报 · 上方摸头 · 稳停拍一拍</div>
+
+    <div class="mini-dock">
+      <input id="chat-input" type="text" placeholder="和刻鱼鱼说一句…" />
+      <button id="btn-send" title="发送">发</button>
+      <button id="btn-mic" title="按住说话（USB 麦）">🎙</button>
+      <button id="btn-dnd" title="切换免打扰">🌙</button>
+      <a class="dock-btn" href="/" target="_blank" title="鱼塘阅读台">🐟</a>
+    </div>
+  </div>
+
+  <script src="/pet/app.js"></script>
+</body>
+</html>

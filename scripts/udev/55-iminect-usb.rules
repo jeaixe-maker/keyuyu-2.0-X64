@@ -1,0 +1,5 @@
+# Huajie IMI (华捷艾米) A200 / A100 3D Structured-Light Camera USB udev rules
+# Allow local desktop users to open the 3D infrared depth sensor without root.
+SUBSYSTEM=="usb", ATTR{idVendor}=="2dbb", MODE="0666", TAG+="uaccess"
+SUBSYSTEM=="usb", ATTR{idVendor}=="0ac8", ATTR{idProduct}=="3580", MODE="0666", TAG+="uaccess"
+SUBSYSTEM=="usb", ATTR{idVendor}=="05a3", ATTR{idProduct}=="9331", MODE="0666", TAG+="uaccess"
