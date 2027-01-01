@@ -3,7 +3,7 @@
 > 面向 **Linux x86_64 + 本地 NVIDIA GPU + 双屏/机箱竖屏** 打造的开源多模态桌面 AI 伴侣中枢、DeepSeek Harness 官方插件与严格只读 B 站每日总结引擎。
 
 <p align="center">
-  <img src="assets/demo.png" width="700" alt="效果图" />
+  <img src="assets/demo.jpg" width="700" alt="效果图" />
 </p>
 
 ## 使用方法（以 Antigravity 为例）
