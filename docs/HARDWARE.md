@@ -43,6 +43,7 @@ GND    ────────────────────────�
   - `PING` → `PONG`
   - `STATE` → 一行 JSON 状态
 - **无复位退出常亮**：主机驱动 [led.py](../hub/keyuyu_hub/providers/led.py) 在打开与关闭串口时自动清除 POSIX `termios.HUPCL`，防止 CH343 关闭串口时拉低 DTR/RTS 复位板子，并在退出时下发常亮星云紫 `RGB 155 85 255 160`。
+(主要采用USB串口模式进行通讯，同时也保留wifi连接功能)
 ```
 ---
 
