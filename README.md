@@ -3,22 +3,28 @@
 > 面向 **Linux x86_64 + 本地 NVIDIA GPU + 双屏/机箱竖屏** 打造的开源多模态桌面 AI 伴侣中枢、DeepSeek Harness 官方插件与严格只读 B 站每日总结引擎。
 
 <p align="center">
-  <img src="图片/1.jpg" width="700" alt="效果图" />
+  <img src="图片/1.jpg" width="700" alt="整机效果图 1" />
 </p>
 
 <p align="center">
-  <img src="图片/2.jpg" width="700" alt="效果图" />
+  <img src="图片/2.jpg" width="700" alt="整机效果图 2" />
 </p>
 
 <p align="center">
-  <img src="图片/3.jpg" width="700" alt="效果图" />
+  <img src="图片/3.jpg" width="700" alt="整机效果图 3" />
 </p>
+
+<p align="center">
+  <sub>更多实机细节图（A200 3D 深度模组 / 小鱼易连 CH80 云台 / USB 麦克风阵列 / ESP32-S3 灯带）见 <a href="图片/">图片/</a> 与 <a href="docs/HARDWARE.md">硬件架构指南</a>，完整配置与参考价见 <a href="BOM.md">BOM 物料清单</a>。</sub>
+</p>
+
+---
 
 ## 使用方法（以 Antigravity 为例）
 
 1. 克隆或打包下载本仓库全部文件到本地目录（例如 `keyuyu2.0-X64/`）。
 2. 打开 **Antigravity**，将 `keyuyu2.0-X64` 文件夹设为当前工作区（Workspace）。
-3. 让 Antigravity 先通读仓库内全部 `.md` 文档（`README.md`、[docs/DOWNLOADS.md](docs/DOWNLOADS.md)、[docs/HARDWARE.md](docs/HARDWARE.md)、[patches/gptsovits_v5_ref_cache_guide.md](patches/gptsovits_v5_ref_cache_guide.md)、[assets/gptsovits/GPT-SoVITS-v5-批量加速-本机实测.md](assets/gptsovits/GPT-SoVITS-v5-批量加速-本机实测.md)）。
+3. 让 Antigravity 先通读仓库内全部 `.md` 文档（`README.md`、[BOM.md](BOM.md)、[docs/DOWNLOADS.md](docs/DOWNLOADS.md)、[docs/HARDWARE.md](docs/HARDWARE.md)、[patches/gptsovits_v5_ref_cache_guide.md](patches/gptsovits_v5_ref_cache_guide.md)、[assets/gptsovits/GPT-SoVITS-v5-批量加速-本机实测.md](assets/gptsovits/GPT-SoVITS-v5-批量加速-本机实测.md)）。
 4. 如需安装系统依赖、USB `udev` 规则或配置 `systemd` 服务，按需在终端授权 `sudo` 权限（请勿将密码、Cookie 或 API Key 明文写入任何仓库文件）。
 5. 完成上述准备后，直接用自然语言向 Antigravity 提出你的部署或定制需求即可。
 
@@ -78,6 +84,7 @@
 
 ```text
 keyuyu2.0-X64/
+├── BOM.md                      # 整机核心硬件与多模态外设 BOM 物料清单（17 项，含参考价）
 ├── hub/                        # Keyuyu Hub 统一后端（FastAPI + SQLite + EventBus + 视觉/语音/心智/B站）
 ├── dsh-plugin/                 # DeepSeek Harness 官方插件（@keyuyu/dsh-plugin，零魔改本体）
 ├── web/
@@ -89,10 +96,12 @@ keyuyu2.0-X64/
 │   ├── tts_gptsovits/          # 本地 GPU GPT-SoVITS 看门狗代理与预热服务 (:18792)
 │   └── a200_depth/             # A200 红外结构光 3D 深度 C++ 独立桥接源码与编译脚本
 ├── firmware/pet-led/           # ESP32-S3 USB 串口 ARGB 灯带 Arduino/FastLED 固件
+├── assets/                     # 语音池文案、外部模型放置说明与 GPT-SoVITS v5 跨显卡实测报告
 ├── config/                     # 配置模板（keyuyu.example.toml）与 USB udev 规则
 ├── scripts/                    # 安装、启停、桌面快捷方式、体检 doctor.sh、语音池工具链
 ├── patches/                    # GPT-SoVITS 多情绪显存缓存与 v5 CFM 批量推理补丁说明
 ├── docs/                       # 外部大文件下载指南、硬件装机与接线文档
+├── 图片/                       # 整机实拍与 A200 / 云台 / 麦克风阵列 / ESP32 硬件细节图
 └── tests/                      # 52 项 Python 单测 + 5 项 Node DSH 插件契约测试
 ```
 
@@ -141,8 +150,9 @@ node --test tests/dsh-plugin/contract.test.mjs
 
 ## 更多文档
 
+- [BOM.md](BOM.md) — 整机核心硬件与多模态外设完整 BOM 物料清单（17 项参考价汇总，总计 ¥5,176）
+- [docs/HARDWARE.md](docs/HARDWARE.md) — 双卡主机、VISCA 云台、A200 3D 摄像头、麦克风阵列与 ESP32 灯带硬件架构与接线
 - [docs/DOWNLOADS.md](docs/DOWNLOADS.md) — 超大外部软件、开源 AI 模型权重与硬件 SDK 下载清单
-- [docs/HARDWARE.md](docs/HARDWARE.md) — 双卡主机、VISCA 云台、A200 3D 摄像头、4 麦阵列与 ESP32 灯带硬件架构
 - [patches/gptsovits_v5_ref_cache_guide.md](patches/gptsovits_v5_ref_cache_guide.md) — GPT-SoVITS 五情绪显存常驻缓存与 v5 CFM Batch=4 提速补丁指南
 - [assets/gptsovits/GPT-SoVITS-v5-批量加速-本机实测.md](assets/gptsovits/GPT-SoVITS-v5-批量加速-本机实测.md) — GPT-SoVITS v5 CFM 批量加速 & 多情绪缓存跨显卡实测报告（Tesla T10 / TITAN V / RTX 3080 / Xavier）
 
@@ -151,7 +161,7 @@ node --test tests/dsh-plugin/contract.test.mjs
 ## 开发者与署名（Authors）
 
 - **主要开发者（Primary AI Developer）**：**Antigravity（Google DeepMind）** — 系统架构演进、全栈代码开发、多模态硬件/视觉/语音/音乐/灯带联动、GPU 性能优化与开源工程整理。
-- **项目发起与硬件整合（Creator, Concept & Hardware）**：**jeaixe** — 灵感构思、产品体验打磨，以及双卡主机、机箱前面板竖屏、VISCA 云台、A200 3D 深度模组、4 麦阵列与 ESP32-S3 灯带的实体搭建与实机验收。
+- **项目发起与硬件整合（Creator, Concept & Hardware）**：**jeaixe** — 灵感构思、产品体验打磨，以及双卡主机、机箱前面板竖屏、VISCA 云台、A200 3D 深度模组、麦克风阵列与 ESP32-S3 灯带的实体搭建与实机验收。
 
 ## 开源协议（License）
 
